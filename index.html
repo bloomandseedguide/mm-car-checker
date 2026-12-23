@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MM Car Checker — Offline/Online AI Inspector</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --high: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; max-width: 680px; margin-inline: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { font-size: 1.2rem; margin: 0; }
+    .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .online { background: rgba(34,197,94,.18); color: #86efac; }
+    .offline { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; cursor: pointer; }
+    .tab.active { background: #1e293b; color: var(--accent); border-color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .hidden { display: none; }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .slot { border: 1px dashed #374151; border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 0.78rem; color: var(--muted); }
+    .slot img { width: 100%; height: 68px; object-fit: cover; border-radius: 6px; margin-top: 6px; }
+    input[type="file"] { display: none; }
+    button.primary { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent); color: #082f49; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font-weight: 600; margin-top: 8px; cursor: pointer; }
+    .flag { padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 0.85rem; }
+    .flag.OK { background: rgba(34,197,94,.14); border-left: 3px solid var(--ok); }
+    .flag.WARNING { background: rgba(245,158,11,.14); border-left: 3px solid var(--warn); }
+    .flag.HIGH { background: rgba(239,68,68,.14); border-left: 3px solid var(--high); }
+    .kv { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; border-bottom: 1px solid #1f2937; }
+    .kv span:first-child { color: var(--muted); }
+    .links a { display: inline-block; margin: 6px 6px 0 0; padding: 7px 10px; border-radius: 8px; background: #1e293b; color: var(--accent); text-decoration: none; font-size: 0.8rem; }
+    input[type="text"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; color: var(--text); margin-bottom: 8px; }
+    .note { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚗 MM Car Checker</h1>
+    <span id="netBadge" class="badge online">Online</span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('scan', this)">Scan</button>
+    <button class="tab" onclick="showTab('offline', this)">Offline Lookup</button>
+    <button class="tab" onclick="showTab('history', this)">History</button>
+  </div>
+
+  <!-- TAB 1: SCAN -->
+  <section id="tab-scan">
+    <div class="card">
+      <div class="upload-grid">
+        <label class="slot">Car + Plate<input type="file" accept="image/*" capture="environment" onchange="handleFile(event, 0)" /><div id="prev0"></div></label>
+        <label class="slot">Owner Book<input type="file" accept="image/*" capture="environment" onchange="handleFile(event, 1)" /><div id="prev1"></div></label>
+        <label class="slot">VIN / Chassis<input type="file" accept="image/*" capture="environment" onchange="handleFile(event, 2)" /><div id="prev2"></div></label>
+      </div>
+      <button id="scanBtn" class="primary" onclick="runCheck()">Run AI Verification</button>
+      <button class="secondary" onclick="saveDraftOffline()">Save Draft Offline (Scan Later)</button>
+      <div id="status" class="note">Photos are resized client-side before sending. Nothing is stored on any server.</div>
+    </div>
+
+    <div id="resultBox" class="card hidden"></div>
+  </section>
+
+  <!-- TAB 2: OFFLINE REFERENCE -->
+  <section id="tab-offline" class="hidden">
+    <div class="card">
+      <strong>Myanmar Region Code Lookup (Offline)</strong>
+      <input type="text" id="regionInput" placeholder="e.g. YGN, MDY, BGO, SHN..." oninput="lookupRegion()" />
+      <div id="regionOut" class="note">Type a code to check its region.</div>
+    </div>
+    <div class="card">
+      <strong>Quick VIN / WMI Prefix Lookup (Offline)</strong>
+      <input type="text" id="vinInput" placeholder="First 3 chars e.g. JT, 1HG, KMH..." oninput="lookupVin()" />
+      <div id="vinOut" class="note">Common prefixes for Myanmar imports.</div>
+    </div>
+    <div class="card">
+      <strong>Without-Tax / Fraud Red
