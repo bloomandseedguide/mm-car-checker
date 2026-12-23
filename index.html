@@ -255,4 +255,16 @@
     function lookupVin() {
       const q = document.getElementById("vinInput").value.trim().toUpperCase();
       const match = Object.keys(WMI).find(k => q.startsWith(k));
-      document.getElementById("vinOut").textContent =
+      document.getElementById("vinOut").textContent = match ? WMI[match] : "No offline match for that prefix.";
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch((err) => {
+          console.warn("SW registration failed:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
