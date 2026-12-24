@@ -20,19 +20,21 @@
       --high: #ef4444;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; max-width: 680px; margin-inline: auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; max-width: 680px; margin-inline: auto; overflow-x: hidden; }
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     h1 { font-size: 1.2rem; margin: 0; }
     .badge { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
     .online { background: rgba(34,197,94,.18); color: #86efac; }
     .offline { background: rgba(245,158,11,.18); color: #fcd34d; }
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-    .tab { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; cursor: pointer; }
+    .tab { flex: 1; min-width: 0; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; cursor: pointer; }
     .tab.active { background: #1e293b; color: var(--accent); border-color: var(--accent); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; min-width: 0; }
     .hidden { display: none; }
-    .upload-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .upload-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; width: 100%; }
     .slot {
+      min-width: 0;
+      overflow-wrap: anywhere;
       border: 1px dashed #374151;
       border-radius: 10px;
       padding: 10px 6px;
@@ -49,22 +51,22 @@
     button.primary { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent); color: #082f49; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
     button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .row-actions { display: flex; gap: 8px; margin-top: 8px; }
-    button.secondary { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font-weight: 600; cursor: pointer; }
-    .flag { padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 0.85rem; }
+    button.secondary { flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font-weight: 600; cursor: pointer; }
+    .flag { padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 0.85rem; overflow-wrap: anywhere; }
     .flag.OK { background: rgba(34,197,94,.14); border-left: 3px solid var(--ok); }
     .flag.WARNING { background: rgba(245,158,11,.14); border-left: 3px solid var(--warn); }
     .flag.HIGH { background: rgba(239,68,68,.14); border-left: 3px solid var(--high); }
-    .kv { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; border-bottom: 1px solid #1f2937; gap: 10px; }
-    .kv span:first-child { color: var(--muted); }
+    .kv { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; border-bottom: 1px solid #1f2937; gap: 10px; overflow-wrap: anywhere; }
+    .kv span:first-child { color: var(--muted); flex-shrink: 0; }
     .links a { display: inline-block; margin: 6px 6px 0 0; padding: 7px 10px; border-radius: 8px; background: #1e293b; color: var(--accent); text-decoration: none; font-size: 0.8rem; }
-    input[type="text"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; color: var(--text); margin-bottom: 8px; }
-    .note { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
-    .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input[type="text"] { width: 100%; min-width: 0; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; color: var(--text); margin-bottom: 8px; }
+    .note { font-size: 0.75rem; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
+    .search-row { display: flex; gap: 8px; margin-bottom: 10px; min-width: 0; }
     .search-row input[type="text"] { margin-bottom: 0; flex: 1; }
-    .search-row button { padding: 0 14px; border: 1px solid var(--accent); border-radius: 8px; background: #1e293b; color: var(--accent); font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .search-row button { padding: 0 14px; border: 1px solid var(--accent); border-radius: 8px; background: #1e293b; color: var(--accent); font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
     .divider { text-align: center; font-size: 0.72rem; color: var(--muted); margin: 6px 0 10px; letter-spacing: 0.04em; text-transform: uppercase; }
-    .sent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .sent-item { background: #0b1120; border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; font-size: 0.72rem; color: var(--muted); }
+    .sent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .sent-item { min-width: 0; background: #0b1120; border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; font-size: 0.72rem; color: var(--muted); }
     .sent-item img { width: 100%; height: 74px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 4px; }
   </style>
 </head>
@@ -75,20 +77,185 @@
   </header>
 
   <div class="tabs">
-    <button class="tab active" onclick="showTab('scan', this)">Scan</button>
-    <button class="tab" onclick="showTab('offline', this)">Offline Lookup</button>
-    <button class="tab" onclick="showTab('history', this)">History</button>
+    <button type="button" class="tab active" onclick="showTab('scan', this)">Scan</button>
+    <button type="button" class="tab" onclick="showTab('offline', this)">Offline Lookup</button>
+    <button type="button" class="tab" onclick="showTab('history', this)">History</button>
   </div>
 
   <!-- TAB 1: SCAN -->
   <section id="tab-scan">
     <div class="card">
       <div class="search-row">
-        <input type="text" id="manualQuery" placeholder="Type plate (e.g. MDY 9F-2486) or VIN..." onkeydown="if(event.key==='Enter') runManualLookup()" />
-        <button onclick="runManualLookup()">Check</button>
+        <input type="text" id="manualQuery" placeholder="Type plate (e.g. MDY 9F-2486) or VIN..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); runManualLookup(); }" />
+        <button type="button" onclick="runManualLookup()">Check</button>
       </div>
       <div class="divider">or upload photos for AI inspection</div>
 
       <div class="upload-grid">
         <div class="slot" id="slot0" onclick="pickFile(0)">Car + Plate<div id="prev0"></div></div>
-        <div class="slot" id="slot1" onclick="pickFile(1)">Owner
+        <div class="slot" id="slot1" onclick="pickFile(1)">Owner Book<div id="prev1"></div></div>
+        <div class="slot" id="slot2" onclick="pickFile(2)">VIN / Chassis<div id="prev2"></div></div>
+      </div>
+      <input id="file0" type="file" accept="image/*" onchange="handleFile(event, 0)" />
+      <input id="file1" type="file" accept="image/*" onchange="handleFile(event, 1)" />
+      <input id="file2" type="file" accept="image/*" onchange="handleFile(event, 2)" />
+
+      <button id="scanBtn" type="button" class="primary" onclick="runCheck()">Run AI Verification</button>
+      <div class="row-actions">
+        <button type="button" class="secondary" onclick="saveDraftOffline()">Save Draft Offline</button>
+        <button type="button" class="secondary" onclick="clearPhotos()">Clear Photos</button>
+      </div>
+      <div id="status" class="note">Photos are resized client-side before sending. Nothing is stored on any server.</div>
+    </div>
+
+    <div id="resultBox" class="card hidden"></div>
+  </section>
+
+  <!-- TAB 2: OFFLINE REFERENCE -->
+  <section id="tab-offline" class="hidden">
+    <div class="card">
+      <strong>Myanmar Region Code Lookup (Offline)</strong>
+      <input type="text" id="regionInput" placeholder="e.g. YGN, MDY, BGO, SHN..." oninput="lookupRegion()" />
+      <div id="regionOut" class="note">Type a code to check its region.</div>
+    </div>
+    <div class="card">
+      <strong>Quick VIN / WMI Prefix Lookup (Offline)</strong>
+      <input type="text" id="vinInput" placeholder="First 3 chars e.g. JT, 1HG, KMH..." oninput="lookupVin()" />
+      <div id="vinOut" class="note">Common prefixes for Myanmar imports.</div>
+    </div>
+    <div class="card">
+      <strong>Without-Tax / Fraud Red-Flag Checklist</strong>
+      <div class="flag WARNING">Plate font/color doesn't match Owner Book category.</div>
+      <div class="flag WARNING">Car facelift/body style is newer than Owner Book year.</div>
+      <div class="flag HIGH">Chassis/VIN plate rivets look replaced or digits uneven.</div>
+      <div class="flag OK">Cross-check extracted plate & VIN on Car.com.mm / IRD VAVS before paying.</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: HISTORY -->
+  <section id="tab-history" class="hidden">
+    <div id="historyList" class="card">No saved checks yet.</div>
+  </section>
+
+  <script>
+    const WORKER_URL = "https://mm-car-checker-api.dereksawhtetaung.workers.dev";
+    const SLOT_LABELS = ["Car + Plate", "Owner Book", "VIN / Chassis"];
+    const images = [null, null, null];
+
+    const REGIONS = {
+      YGN: "Yangon Region", MDY: "Mandalay Region", BGO: "Bago Region",
+      AYY: "Ayeyarwady Region", SGG: "Sagaing Region", MGY: "Magway Region",
+      TNI: "Tanintharyi Region", KCN: "Kachin State", KYH: "Kayah State",
+      KYN: "Kayin State", CHN: "Chin State", MON: "Mon State",
+      RKN: "Rakhine State", SHN: "Shan State", NPW: "Nay Pyi Taw"
+    };
+
+    const WMI = {
+      "JT": "Toyota (Japan)", "1HG": "Honda (USA)", "JHM": "Honda (Japan)",
+      "JM1": "Mazda (Japan)", "JS": "Suzuki (Japan)", "JA": "Mitsubishi / Isuzu (Japan)",
+      "JN": "Nissan (Japan)", "KMH": "Hyundai (Korea)", "KNA": "Kia (Korea)",
+      "WDB": "Mercedes-Benz (Germany)", "WBA": "BMW (Germany)"
+    };
+
+    function updateNet() {
+      const b = document.getElementById("netBadge");
+      const on = navigator.onLine;
+      b.textContent = on ? "Online" : "Offline";
+      b.className = "badge " + (on ? "online" : "offline");
+    }
+    window.addEventListener("online", updateNet);
+    window.addEventListener("offline", updateNet);
+    updateNet();
+
+    function showTab(name, btn) {
+      ["scan", "offline", "history"].forEach(t =>
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name)
+      );
+      document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      if (name === "history") renderHistory();
+    }
+
+    function pickFile(idx) {
+      const input = document.getElementById("file" + idx);
+      input.value = "";
+      input.click();
+    }
+
+    function clearPhotos() {
+      for (let i = 0; i < 3; i++) {
+        images[i] = null;
+        document.getElementById("file" + i).value = "";
+        document.getElementById("prev" + i).innerHTML = "";
+        document.getElementById("slot" + i).classList.remove("has-img");
+      }
+      document.getElementById("status").textContent = "Cleared photos.";
+    }
+
+    function resizeToBase64(file, maxW = 1200) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read file."));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Unsupported image format."));
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            resolve({ mimeType: "image/jpeg", data: dataUrl.split(",")[1], preview: dataUrl });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFile(ev, idx) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById("status");
+      try {
+        const resized = await resizeToBase64(file);
+        images[idx] = { mimeType: resized.mimeType, data: resized.data, preview: resized.preview, label: SLOT_LABELS[idx] };
+        document.getElementById("prev" + idx).innerHTML = `<img src="${resized.preview}" alt="${SLOT_LABELS[idx]}" />`;
+        document.getElementById("slot" + idx).classList.add("has-img");
+        status.textContent = `${SLOT_LABELS[idx]} ready.`; } catch (err) { status.textContent = "Image error: " + err.message; } }  async function runCheck() { const indexed = images .map((img, idx) => (img ? { ...img, idx } : null)) .filter(Boolean); const status = document.getElementById("status"); if (!indexed.length) return (status.textContent = "Upload at least 1 photo first."); if (!navigator.onLine) return (status.textContent = "You're offline. Tap 'Save Draft Offline' and scan when back on data.");  document.getElementById("scanBtn").disabled = true; status.textContent = "Analyzing photos with Gemini Vision...";  try { const payloadImages = indexed.map(({ mimeType, data }) => ({ mimeType, data })); const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: payloadImages }), }); const data = await res.json(); if (!res.ok \vert{}\vert{} data.error) throw new Error(data.error \vert{}\vert{} `HTTP ${res.status}`);
+        renderResult(data, indexed);
+        saveHistory(data);
+        status.textContent = "Done! Uploaded images shown below & saved to local history.";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      } finally {
+        document.getElementById("scanBtn").disabled = false;
+      }
+    }
+
+    function renderResult(d, uploadedItems = []) {
+      const box = document.getElementById("resultBox");
+      box.classList.remove("hidden");
+      const p = d.plate_detected || {};
+      const v = d.visual_vehicle || {};
+      const doc = d.document_extracted || {};
+      const flags = (d.mismatch_flags || [])
+        .map(f => `<div class="flag ${f.severity}"><strong>${f.severity}</strong> (${f.field}):${f.note}</div>`)
+        .join("");
+
+      const sentThumbs = uploadedItems.length
+        ? `<div class="sent-grid">${uploadedItems.map(item => `
+            <div class="sent-item">
+              <img src="${item.preview}" alt="${item.label}" />
+              <div>${item.label}</div>
+            </div>
+          `).join("")}</div>`
+        : "";
+
+      box.innerHTML = `
+        <strong>Scan Result (Confidence: ${d.confidence || "N/A"})</strong>
+        ${sentThumbs}
+        <div class="kv"><span>Plate (EN / MM)</span><span>${p.text_en || "-"} / ${p.text_mm \vert{}\vert{} "-"} (${p.region || "-"})</span></div>
+        <div class="kv"><span>Visual Make/Model</span><span>${v.make || "-"} ${v.model \vert{}\vert{} "-"} (${v.estimated_year_range || "-"})</span></div>
+        <div class="kv"><span>Visual Color
