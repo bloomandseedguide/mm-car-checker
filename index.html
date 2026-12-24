@@ -223,7 +223,32 @@
         images[idx] = { mimeType: resized.mimeType, data: resized.data, preview: resized.preview, label: SLOT_LABELS[idx] };
         document.getElementById("prev" + idx).innerHTML = `<img src="${resized.preview}" alt="${SLOT_LABELS[idx]}" />`;
         document.getElementById("slot" + idx).classList.add("has-img");
-        status.textContent = `${SLOT_LABELS[idx]} ready.`; } catch (err) { status.textContent = "Image error: " + err.message; } }  async function runCheck() { const indexed = images .map((img, idx) => (img ? { ...img, idx } : null)) .filter(Boolean); const status = document.getElementById("status"); if (!indexed.length) return (status.textContent = "Upload at least 1 photo first."); if (!navigator.onLine) return (status.textContent = "You're offline. Tap 'Save Draft Offline' and scan when back on data.");  document.getElementById("scanBtn").disabled = true; status.textContent = "Analyzing photos with Gemini Vision...";  try { const payloadImages = indexed.map(({ mimeType, data }) => ({ mimeType, data })); const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: payloadImages }), }); const data = await res.json(); if (!res.ok \vert{}\vert{} data.error) throw new Error(data.error \vert{}\vert{} `HTTP ${res.status}`);
+        status.textContent = `${SLOT_LABELS[idx]} ready.`;
+      } catch (err) {
+        status.textContent = "Image error: " + err.message;
+      }
+    }
+
+    async function runCheck() {
+      const indexed = images
+        .map((img, idx) => (img ? { ...img, idx } : null))
+        .filter(Boolean);
+      const status = document.getElementById("status");
+      if (!indexed.length) return (status.textContent = "Upload at least 1 photo first.");
+      if (!navigator.onLine) return (status.textContent = "You're offline. Tap 'Save Draft Offline' and scan when back on data.");
+
+      document.getElementById("scanBtn").disabled = true;
+      status.textContent = "Analyzing photos with Gemini Vision...";
+
+      try {
+        const payloadImages = indexed.map(({ mimeType, data }) => ({ mimeType, data }));
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ images: payloadImages }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
         renderResult(data, indexed);
         saveHistory(data);
         status.textContent = "Done! Uploaded images shown below & saved to local history.";
@@ -241,7 +266,7 @@
       const v = d.visual_vehicle || {};
       const doc = d.document_extracted || {};
       const flags = (d.mismatch_flags || [])
-        .map(f => `<div class="flag ${f.severity}"><strong>${f.severity}</strong> (${f.field}):${f.note}</div>`)
+        .map(f => `<div class="flag ${f.severity}"><strong>${f.severity}</strong> (${f.field}): ${f.note}</div>`)
         .join("");
 
       const sentThumbs = uploadedItems.length
@@ -256,6 +281,98 @@
       box.innerHTML = `
         <strong>Scan Result (Confidence: ${d.confidence || "N/A"})</strong>
         ${sentThumbs}
-        <div class="kv"><span>Plate (EN / MM)</span><span>${p.text_en || "-"} / ${p.text_mm \vert{}\vert{} "-"} (${p.region || "-"})</span></div>
-        <div class="kv"><span>Visual Make/Model</span><span>${v.make || "-"} ${v.model \vert{}\vert{} "-"} (${v.estimated_year_range || "-"})</span></div>
-        <div class="kv"><span>Visual Color
+        <div class="kv"><span>Plate (EN / MM)</span><span>${p.text_en || "-"} / ${p.text_mm || "-"} (${p.region || "-"})</span></div>
+        <div class="kv"><span>Visual Make/Model</span><span>${v.make || "-"} ${v.model || "-"} (${v.estimated_year_range || "-"})</span></div>
+        <div class="kv"><span>Visual Color</span><span>${v.color || "-"}</span></div>
+        <div class="kv"><span>Book Year / Plate</span><span>${doc.owner_book_year || "-"} / ${doc.owner_book_plate || "-"}</span></div>
+        <div class="kv"><span>Chassis / VIN</span><span>${doc.chassis_vin || "-"}</span></div>
+        <div class="kv"><span>Tax Expiry Visible</span><span>${doc.tax_expiry_visible || "-"}</span></div>
+        ${flags}
+        <div class="links">
+          <a href="https://www.car.com.mm/en/car-checker" target="_blank" rel="noopener">Verify on Car.com.mm ↗</a>
+          <a href="https://vavs.ird.gov.mm/" target="_blank" rel="noopener">IRD VAVS Tax Portal ↗</a>
+        </div>
+      `;
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function saveHistory(result) {
+      const list = JSON.parse(localStorage.getItem("mm_car_history") || "[]");
+      list.unshift({ ts: new Date().toLocaleString(), result });
+      localStorage.setItem("mm_car_history", JSON.stringify(list.slice(0, 20)));
+    }
+
+    function saveDraftOffline() {
+      const valid = images.filter(Boolean);
+      if (!valid.length) return (document.getElementById("status").textContent = "Add a photo before saving a draft.");
+      localStorage.setItem("mm_car_draft_count", String(valid.length));
+      document.getElementById("status").textContent = `Saved ${valid.length} photo(s) in current session. Run AI Verification when online.`;
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem("mm_car_history") || "[]");
+      const el = document.getElementById("historyList");
+      if (!list.length) return (el.innerHTML = "No saved checks yet.");
+      el.innerHTML = list.map(item => {
+        const p = item.result.plate_detected?.text_en || "Unknown Plate";
+        const m = item.result.visual_vehicle?.make || "";
+        const mod = item.result.visual_vehicle?.model || "";
+        return `<div class="kv"><span>${item.ts}</span><strong>${p} — ${m} ${mod}</strong></div>`;
+      }).join("");
+    }
+
+    function lookupRegion() {
+      const q = document.getElementById("regionInput").value.trim().toUpperCase();
+      document.getElementById("regionOut").textContent = REGIONS[q] || "No exact match (try YGN, MDY, SHN, BGO...).";
+    }
+
+    function lookupVin() {
+      const q = document.getElementById("vinInput").value.trim().toUpperCase();
+      const match = Object.keys(WMI).find(k => q.startsWith(k));
+      document.getElementById("vinOut").textContent = match ? WMI[match] : "No offline match for that prefix.";
+    }
+
+    function runManualLookup() {
+      const raw = document.getElementById("manualQuery").value.trim().toUpperCase();
+      const status = document.getElementById("status");
+      if (!raw) return (status.textContent = "Type a plate number or VIN/chassis first.");
+
+      const regionKey = Object.keys(REGIONS).find(k => raw.startsWith(k) || raw.includes(" " + k));
+      const regionName = regionKey ? REGIONS[regionKey] : "Unknown / Not specified";
+
+      const cleaned = raw.replace(/[\s-]/g, "");
+      const wmiKey = Object.keys(WMI).find(k => cleaned.startsWith(k));
+      const makeOrigin = wmiKey ? WMI[wmiKey] : "-";
+
+      const box = document.getElementById("resultBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <strong>Manual Lookup Result</strong>
+        <div class="kv"><span>Input</span><strong>${raw}</strong></div>
+        <div class="kv"><span>Region</span><span>${regionKey ? `${regionKey} — ${regionName}` : regionName}</span></div>
+        <div class="kv"><span>VIN / WMI Match</span><span>${makeOrigin}</span></div>
+        <div class="flag OK">No live public RTAD/IRD API exists. Verify this exact plate/VIN on the portals below before paying.</div>
+        <div class="links">
+          <a href="https://www.car.com.mm/en/car-checker" target="_blank" rel="noopener">Verify on Car.com.mm ↗</a>
+          <a href="https://vavs.ird.gov.mm/" target="_blank" rel="noopener">IRD VAVS Tax Portal ↗</a>
+        </div>
+      `;
+
+      saveHistory({
+        plate_detected: { text_en: raw, region: regionKey || "-" },
+        visual_vehicle: { make: wmiKey ? WMI[wmiKey] : "Manual", model: "Lookup" }
+      });
+      status.textContent = "Manual check complete (works offline). Saved to local history.";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch((err) => {
+          console.warn("SW registration failed:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
